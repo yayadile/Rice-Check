@@ -9,7 +9,17 @@ import kotlin.math.roundToInt
  */
 object QualityMapping {
 
+    /** Minimum edible grains (utuh + patah + menir) for a photo to count as rice. */
+    const val MIN_GRAIN_COUNT = 10
+
     data class Metrics(val qualityScore: Int, val wholeGrainPct: Int, val brokenPct: Int)
+
+    /** Rice grains only: `utuh + patah + menir`. Gabah/batu are not counted. */
+    fun grainCount(counts: IntArray): Int =
+        counts.getOrElse(0) { 0 } + counts.getOrElse(1) { 0 } + counts.getOrElse(2) { 0 }
+
+    fun isRice(counts: IntArray, minGrain: Int = MIN_GRAIN_COUNT): Boolean =
+        grainCount(counts) >= minGrain
 
     fun fromCounts(counts: IntArray): Metrics {
         val whole = counts.getOrElse(0) { 0 }

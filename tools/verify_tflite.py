@@ -28,7 +28,7 @@ def make_interpreter(model_path: str):
         return tf.lite.Interpreter(model_path=model_path)
 
 
-def load_input(image: str | None, imgsz: int = 1280) -> np.ndarray:
+def load_input(image: str | None, imgsz: int) -> np.ndarray:
     if image is None:
         rng = np.random.default_rng(0)
         return rng.random((1, 3, imgsz, imgsz), dtype=np.float32)
@@ -55,14 +55,16 @@ def main() -> None:
     ap.add_argument("--onnx", required=True)
     ap.add_argument("--tflite", required=True)
     ap.add_argument("--image", default=None)
+    ap.add_argument("--imgsz", type=int, default=None, help="defaults to the ONNX input size")
     ap.add_argument("--tol", type=float, default=1e-2)
     args = ap.parse_args()
 
-    inp = load_input(args.image)
-    print(f"input shape : {inp.shape}")
-
     sess = ort.InferenceSession(args.onnx, providers=["CPUExecutionProvider"])
     in_name = sess.get_inputs()[0].name
+    imgsz = args.imgsz or int(sess.get_inputs()[0].shape[2])
+
+    inp = load_input(args.image, imgsz)
+    print(f"input shape : {inp.shape}")
     onnx_out = sess.run(None, {in_name: inp})[0]
     print(f"onnx output : {onnx_out.shape}")
 

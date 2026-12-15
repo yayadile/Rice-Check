@@ -70,7 +70,7 @@ Model = penilai kualitas, bukan classifier oplosan. Vonis dihitung dari rumus
 di §4b, bukan dari model langsung.
 Dua model on-device (semua inferensi di Dispatchers.Default):
 - Detektor butir: assets/yolo11s_beras.tflite
-  Input NHWC 1x1280x1280x3 RGB ternormalisasi 0..1. Output NCHW 1x9x33600 (4 box + 5 kelas).
+  Input NHWC 1x1024x1024x3 RGB ternormalisasi 0..1. Output NCHW 1x9x21504 (4 box + 5 kelas).
   Preprocess letterbox: resize INTER_LINEAR, pad 114, scaleup, stride 32.
   Postprocess: conf 0.25, class-aware NMS IoU 0.45, max 1000; box dikembalikan ke piksel asli.
   Kelas: 0 beras_utuh, 1 beras_patah, 2 menir, 3 gabah, 4 batu.
@@ -85,6 +85,8 @@ Mapping yang disetujui (QualityMapping):
   qualityScore = round(100 * utuh / (utuh + patah + menir + gabah + batu))
   prediksi "pemutih" -> BleachLevel.TINGGI, selain itu RENDAH.
   bleachPct = round(100 * sigmoid(decision)) — skor keyakinan model (0..100), bukan kadar kimia.
+Aturan "bukan beras": jika grain = utuh + patah + menir < 10 -> AnalysisException
+  ("Butir beras terlalu sedikit..."), analisis ditolak dan tidak ada baris DB. gabah/batu tidak dihitung.
 Tanpa deteksi atau model gagal dimuat -> AnalysisException, layar failure; tidak ada angka stub.
 Tidak ada angka palsu di build apa pun.
 Dataset: gambar beras asli (Ultralytics dataset_det_v3 + classifier pemutih), bukan data contoh.
@@ -124,7 +126,7 @@ Inferensi model
 Dispatchers.Default
 Insert/delete
 viewModelScope.launch(Dispatchers.IO)
-Error kamera / model gagal load / 0 deteksi
+Error kamera / model gagal load / butir < 10
 AnalysisException → AnalyzingState.Failed → layar gagal (bukan angka stub)
 9. Build config
 compileSdk 37, minSdk 26, AGP 9.1.1+, Kotlin 2.x

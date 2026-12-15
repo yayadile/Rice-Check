@@ -12,9 +12,9 @@ import kotlin.math.roundToInt
  */
 object YoloPost {
 
-    const val IMG_SIZE = 1280
+    const val IMG_SIZE = 1024
     const val NUM_CLASSES = 5
-    const val NUM_ANCHORS = 33600
+    const val NUM_ANCHORS = 21504
     const val CONF_THRESHOLD = 0.25f
     const val IOU_THRESHOLD = 0.45f
     const val MAX_DETECTIONS = 1000

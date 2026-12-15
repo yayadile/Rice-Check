@@ -20,7 +20,7 @@ VAL_DIR = Path("/home/rafli/Documents/Projek/Deteksi Beras/dataset_det_v3/images
 NAMES = ["beras_utuh", "beras_patah", "menir", "gabah", "batu"]
 
 
-def letterbox(img: np.ndarray, new_shape=(1280, 1280), color=(114, 114, 114),
+def letterbox(img: np.ndarray, new_shape=(1024, 1024), color=(114, 114, 114),
               scaleup=True, stride=32, auto=False):
     shape = img.shape[:2]
     r = min(new_shape[0] / shape[0], new_shape[1] / shape[1])
@@ -46,7 +46,7 @@ def main() -> None:
     ap.add_argument("--weights", default="models/yolo11s_beras/best.pt")
     ap.add_argument("--out", default="app/src/test/resources/golden/yolo")
     ap.add_argument("--count", type=int, default=2)
-    ap.add_argument("--imgsz", type=int, default=1280)
+    ap.add_argument("--imgsz", type=int, default=1024)
     args = ap.parse_args()
 
     from ultralytics import YOLO

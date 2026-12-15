@@ -9,18 +9,19 @@ The files in this folder are the canonical sources for regeneration, not the run
 
 ## `yolo11s_beras/`
 
-Source: `Deteksi Beras/runs2/beras_yolo11s_v1/` (Ultralytics YOLO11s, trained imgsz 1280).
+Source: `Deteksi Beras/runs4/fine_tune1/` (Ultralytics YOLO11s, fine-tuned at imgsz 1024 from
+`runs2/beras_yolo11s_v1/weights/best.pt`).
 
 | File | Description |
 |---|---|
 | `best.pt` | PyTorch weights (19 MB). |
-| `best.onnx` | ONNX export (37 MB), input `1x3x1280x1280`, output `1x9x33600` (4 box coords + 5 class scores, **no NMS**). Re-exported from `best.pt` (Ultralytics 8.4.194, `dataset_det_v3`). |
+| `best.onnx` | ONNX export (37 MB), input `1x3x1024x1024`, output `1x9x21504` (4 box coords + 5 class scores, **no NMS**). Re-exported from `best.pt` (Ultralytics 8.4.194, `dataset_roboflow`). |
 | `classes.txt` | Class names in output index order. |
-| `model_artifacts.json` | Ultralytics metadata (`nc`, names, architecture, version). |
+| `model_artifacts.json` | Ultralytics metadata (`nc`, names, architecture, fine-tune info, version). |
 
 Classes (index order): `0 beras_utuh`, `1 beras_patah`, `2 menir`, `3 gabah`, `4 batu`.
 
-Training config: `epochs 150`, `batch 2`, `imgsz 1280`, dataset `dataset_det_v3`, Ultralytics `8.3.40`.
+Training config: fine-tune `epochs 50`, `batch 2`, `imgsz 1024`, dataset `dataset_roboflow`, Ultralytics `8.3.40` (exported with `8.4.194`).
 
 Detection config used by the training project: `conf 0.25`, `iou 0.45`, `max_det 1000`.
 
@@ -48,7 +49,7 @@ Classes: `0 normal`, `1 pemutih`. Output is `predict_proba` for the `pemutih` cl
 ## Runtime integration
 
 - Runtime YOLO asset: `app/src/main/assets/yolo11s_beras.tflite`
-  (input `1x1280x1280x3` NHWC RGB/255, output `1x9x33600` NCHW; pad 114, class-aware NMS
+  (input `1x1024x1024x3` NHWC RGB/255, output `1x9x21504` NCHW; pad 114, class-aware NMS
   conf 0.25 / IoU 0.45 / max 1000).
 - Runtime SVM asset: `app/src/main/assets/bleach_svm.bin` (little-endian float32, format v2: magic
   `RSVM`, version, shapes, kernel, gamma, bias, scaler mean/scale, 156x8202 support vectors, dual
@@ -56,8 +57,8 @@ Classes: `0 normal`, `1 pemutih`. Output is `predict_proba` for the `pemutih` cl
 - Kotlin: `ml/YoloDetector.kt`, `ml/YoloPost.kt`, `ml/FeatureExtractor.kt`,
   `ml/BleachClassifier.kt`, `ml/QualityMapping.kt`, orchestrated by `ml/RiceClassifier.kt`.
 - The verdict stays in `VerdictCalculator`; models only produce quality metrics.
-- 0 detections or a missing/corrupt asset raises `AnalysisException` (the UI shows a failure);
-  no stub numbers are ever produced.
+- Fewer than 10 rice grains (utuh+patah+menir), or a missing/corrupt asset, raises
+  `AnalysisException` (the UI shows a failure); no stub numbers are ever produced.
 
 ## Regeneration and verification
 
@@ -66,7 +67,7 @@ Requires an env with `onnx2tf[tensorflow]==2.6.9` (Python 3.12) and an env with
 
 ```bash
 # 1. canonical ONNX from the ml-trained weights
-yolo export model=models/yolo11s_beras/best.pt format=onnx imgsz=1280 opset=12 simplify=True
+yolo export model=models/yolo11s_beras/best.pt format=onnx imgsz=1024 opset=12 simplify=True
 
 # 2. ONNX -> TFLite
 onnx2tf -i models/yolo11s_beras/best.onnx -o build/model_export/yolo -osd -coion

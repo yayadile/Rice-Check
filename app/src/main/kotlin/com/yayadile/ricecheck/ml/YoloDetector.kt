@@ -8,7 +8,7 @@ import java.io.Closeable
 /**
  * LiteRT wrapper for the YOLO11s rice detector (`app/src/main/assets/yolo11s_beras.tflite`).
  *
- * Input: NHWC `[1, 1280, 1280, 3]` float32 RGB /255. Output: NCHW `[1, 9, 33600]`.
+ * Input: NHWC `[1, 1024, 1024, 3]` float32 RGB /255. Output: NCHW `[1, 9, 21504]`.
  */
 class YoloDetector(
     context: Context,

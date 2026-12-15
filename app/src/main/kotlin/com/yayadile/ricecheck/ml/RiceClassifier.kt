@@ -53,10 +53,14 @@ class RiceClassifier(
         bitmap.getPixels(argb, 0, width, 0, 0, width, height)
 
         val detections = detector.detect(argb, width, height)
-        if (detections.isEmpty()) {
-            throw AnalysisException("Tidak ada butir beras yang terdeteksi. Dekatkan kamera dan coba lagi.")
-        }
         val counts = YoloPost.counts(detections)
+        val grainCount = QualityMapping.grainCount(counts)
+        if (grainCount < QualityMapping.MIN_GRAIN_COUNT) {
+            throw AnalysisException(
+                "Butir beras terlalu sedikit terdeteksi ($grainCount < ${QualityMapping.MIN_GRAIN_COUNT}). " +
+                    "Foto mungkin bukan beras — arahkan kamera lebih dekat dan coba lagi."
+            )
+        }
         val metrics = QualityMapping.fromCounts(counts)
 
         val features = FeatureExtractor.extractFromArgb(argb, width, height)

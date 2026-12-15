@@ -38,7 +38,7 @@ class ScanRepositoryImpl(
     override fun countSince(since: Long): Flow<Int> = dao.countSince(since)
 
     override suspend fun save(photoPath: String, price: Int?): Long = withContext(ioDispatcher) {
-        // Cap the decode size: the detector needs 1280 and the SVM 256, so ~1920 keeps
+        // Cap the decode size: the detector needs 1024 and the SVM 256, so ~1920 keeps
         // full fidelity while avoiding OOM on 48 MP camera photos.
         val bitmap = ImageDecoder.decode(photoPath, targetSizePx = MAX_DECODE_SIZE)
             ?: throw IOException("Foto tidak bisa dibaca: $photoPath")

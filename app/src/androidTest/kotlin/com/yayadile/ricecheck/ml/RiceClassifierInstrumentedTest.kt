@@ -47,10 +47,10 @@ class RiceClassifierInstrumentedTest {
             assertTrue(report.qualityScore in 0..100)
             assertTrue(report.wholeGrainPct in 0..100)
             assertTrue(report.brokenPct in 0..100)
-            // Reference for rice_test_00.jpg: whole 33, broken 67, score 25, bleach RENDAH.
-            assertTrue("wholeGrainPct=${report.wholeGrainPct}", report.wholeGrainPct in 15..50)
-            assertTrue("brokenPct=${report.brokenPct}", report.brokenPct in 50..85)
-            assertTrue("qualityScore=${report.qualityScore}", report.qualityScore in 5..45)
+            // Reference for rice_test_00.jpg (runs4/fine_tune1, imgsz 1024): whole 39, broken 61, score 30, RENDAH.
+            assertTrue("wholeGrainPct=${report.wholeGrainPct}", report.wholeGrainPct in 25..55)
+            assertTrue("brokenPct=${report.brokenPct}", report.brokenPct in 45..75)
+            assertTrue("qualityScore=${report.qualityScore}", report.qualityScore in 15..50)
             assertEquals(BleachLevel.RENDAH, report.bleachLevel)
         } finally {
             classifier.close()
@@ -67,15 +67,44 @@ class RiceClassifierInstrumentedTest {
                 "COUNTS utuh=${counts[0]} patah=${counts[1]} menir=${counts[2]} " +
                     "gabah=${counts[3]} batu=${counts[4]}"
             )
-            // Ultralytics reference: utuh 7, patah 9, menir 5, gabah 4, batu 3.
+            // Ultralytics reference (runs4/fine_tune1, imgsz 1024): utuh 9, patah 9, menir 5, gabah 4, batu 3.
             assertTrue("must detect grains", counts.sum() > 0)
-            assertTrue("utuh", counts[0] in 4..11)
-            assertTrue("patah", counts[1] in 5..14)
-            assertTrue("menir", counts[2] in 2..9)
-            assertTrue("gabah", counts[3] in 1..7)
-            assertTrue("batu", counts[4] in 0..6)
+            assertTrue("utuh", counts[0] in 6..12)
+            assertTrue("patah", counts[1] in 6..13)
+            assertTrue("menir", counts[2] in 2..8)
+            assertTrue("gabah", counts[3] in 2..7)
+            assertTrue("batu", counts[4] in 1..6)
         } finally {
             detector.close()
+        }
+    }
+
+    @Test
+    fun non_rice_photo_is_rejected_by_the_grain_threshold() {
+        val classifier = RiceClassifier(target)
+        try {
+            val bmp = bitmap("not_rice.jpg")
+            val detector = YoloDetector(target)
+            val counts = try {
+                YoloPost.counts(detector.detect(argb(bmp), bmp.width, bmp.height))
+            } finally {
+                detector.close()
+            }
+            println("NON_RICE counts=${counts.toList()} grain=${QualityMapping.grainCount(counts)}")
+            assertTrue(
+                "fixture must stay below the threshold",
+                QualityMapping.grainCount(counts) < QualityMapping.MIN_GRAIN_COUNT
+            )
+            var failedAsExpected = false
+            try {
+                runBlocking { classifier.classify(bmp) }
+            } catch (e: AnalysisException) {
+                failedAsExpected = true
+                println("NON_RICE rejected: ${e.message}")
+            }
+            assertTrue("expected AnalysisException for non-rice", failedAsExpected)
+        } finally {
+            classifier.close()
         }
     }
 
