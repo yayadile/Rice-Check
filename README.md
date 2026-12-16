@@ -166,13 +166,6 @@ Runtime assets are bundled in `app/src/main/assets/`:
 Source artifacts and provenance live under [`models/`](models/README.md); export/verification
 scripts live under [`tools/`](tools/).
 
-## Documentation
-
-- [`PROJECT_STATUS.md`](PROJECT_STATUS.md) — current status, decisions, and next steps
-- [`docs/features.md`](docs/features.md) — feature scope and verdict rules
-- [`docs/IA.md`](docs/IA.md) — screens and navigation
-- [`docs/architecture.md`](docs/architecture.md) — architecture and data flow
-- [`docs/design-tokens.md`](docs/design-tokens.md) — colors, type, spacing, shape
 
 ## Known limitations
 
